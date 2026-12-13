@@ -1,0 +1,1 @@
+{"description":"Moz Chess — online chess with AI coach, coins, skins, level test and puzzles (fa/en/ar)","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"moz-chess","scripts":{"start":"node server.js","test":"node test/chess.test.js"},"version":"1.0.0"}

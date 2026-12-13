@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>♟️ Moz Chess — شطرنج موز</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,system-ui,sans-serif;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#eee;min-height:100vh;transition:background .4s}
+body.bg-ocean{background:linear-gradient(135deg,#0f3460,#00b4d8)}body.bg-sunset{background:linear-gradient(135deg,#7b2d8b,#ff7e5f)}
+body.bg-forest{background:linear-gradient(135deg,#134e2e,#3a7d44)}body.bg-galaxy{background:radial-gradient(circle at 30% 20%,#3a1c71,#0f0c29)}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:rgba(0,0,0,.35)}
+header h1{font-size:20px;margin:0}.pill{background:rgba(255,255,255,.12);padding:5px 12px;border-radius:20px;font-size:14px}
+button,select,input{font-family:inherit;border:none;border-radius:10px;padding:8px 12px;font-size:14px}
+button{background:#f7b731;color:#222;cursor:pointer;font-weight:bold}button:hover{filter:brightness(1.1)}
+button.ghost{background:rgba(255,255,255,.14);color:#eee}button:disabled{opacity:.45;cursor:default}
+select,input{background:rgba(255,255,255,.92);color:#222}
+main{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:14px}
+#boardWrap{display:flex;gap:8px;align-items:stretch}
+#evalBar{width:18px;background:#222;border-radius:9px;position:relative;overflow:hidden;border:1px solid #555}
+#evalFill{position:absolute;bottom:0;left:0;right:0;background:#f5f5f5;transition:height .5s}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,520px);aspect-ratio:1;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);direction:ltr}
+.sq{display:flex;align-items:center;justify-content:center;font-size:clamp(26px,7vw,46px);cursor:pointer;position:relative;user-select:none;line-height:1}
+.sq .pc{transition:transform .15s;pointer-events:none}.sq:active .pc{transform:scale(1.15)}
+.sq.light{background:#f0d9b5}.sq.dark{background:#b58863}
+body.board-ocean .sq.light{background:#cfeef7}body.board-ocean .sq.dark{background:#3a7ca5}
+body.board-candy .sq.light{background:#ffe3f1}body.board-candy .sq.dark{background:#e56ba1}
+body.board-gold .sq.light{background:#fff3c4}body.board-gold .sq.dark{background:#c99612}
+body.board-neon .sq.light{background:#2d2d5e}body.board-neon .sq.dark{background:#00c2a8}
+body.board-forest .sq.light{background:#e8f0d8}body.board-forest .sq.dark{background:#5a7d4f}
+.sq.sel{outline:4px solid #f7b731;outline-offset:-4px}.sq.last{box-shadow:inset 0 0 0 100px rgba(247,183,49,.35)}
+.sq.check{box-shadow:inset 0 0 0 100px rgba(255,40,40,.55)}
+.sq .dot{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,120,20,.45);pointer-events:none}
+.sq .ring{position:absolute;inset:4%;border:5px solid rgba(200,30,30,.6);border-radius:50%;pointer-events:none}
+.sq .coord{position:absolute;font-size:10px;opacity:.75;pointer-events:none}
+.pc.w{color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}.pc.b{color:#111;text-shadow:0 1px 1px rgba(255,255,255,.5)}
+body.pieces-gold .pc.w{color:#ffe27a}body.pieces-gold .pc.b{color:#8a5a00}
+body.pieces-ice .pc.w{color:#dff6ff}body.pieces-ice .pc.b{color:#1c5d8f}
+body.pieces-fire .pc.w{color:#ffd166}body.pieces-fire .pc.b{color:#c1121f}
+body.pieces-emoji .pc{font-size:.92em}
+.panel{width:min(94vw,400px);background:rgba(0,0,0,.32);border-radius:16px;padding:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1}
+#history{background:rgba(255,255,255,.08);border-radius:10px;padding:8px;height:110px;overflow:auto;font-size:14px;direction:ltr;text-align:left}
+#coach{background:rgba(247,183,49,.14);border:1px solid rgba(247,183,49,.5);border-radius:10px;padding:9px;min-height:44px;font-size:14px}
+#status{font-size:17px;font-weight:bold;text-align:center;margin:6px 0}
+.clock{display:flex;justify-content:space-between;font-size:18px;font-weight:bold}
+.shopItem,.ach{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.09);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
+#chatLog{height:90px;overflow:auto;background:rgba(255,255,255,.08);border-radius:10px;padding:8px;font-size:13px}
+.hidden{display:none!important}.small{font-size:12px;opacity:.85}
+#promo{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9}
+#promo .box{background:#222;padding:18px;border-radius:16px;text-align:center}
+#promo button{font-size:40px;margin:4px;background:#f0d9b5}
+</style>
+</head>
+<body>
+<header>
+  <h1>♟️ Moz Chess</h1>
+  <span class="pill" id="avatarPill">🍌</span>
+  <span class="pill">🪙 <b id="coins">0</b></span>
+  <span class="pill">⭐ <span data-i18n="level">سطح</span> <b id="lvl">1</b> · XP <b id="xp">0</b></span>
+  <span class="pill">📈 ELO <b id="elo">—</b></span>
+  <span style="flex:1"></span>
+  <select id="lang"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option></select>
+  <button class="ghost" id="soundBtn">🔊</button>
+  <button class="ghost" id="dailyBtn">🎁</button>
+</header>
+<main>
+  <div>
+    <div class="clock"><span id="clockB">⏱ 10:00</span><span id="capB"></span></div>
+    <div id="boardWrap"><div id="evalBar"><div id="evalFill" style="height:50%"></div></div><div id="board"></div></div>
+    <div class="clock"><span id="clockW">⏱ 10:00</span><span id="capW"></span></div>
+    <div id="status"></div>
+  </div>
+  <div class="panel">
+    <div class="tabs">
+      <button data-tab="play">🎮 <span data-i18n="play">بازی</span></button>
+      <button data-tab="shop" class="ghost">🛍️ <span data-i18n="shop">فروشگاه</span></button>
+      <button data-tab="train" class="ghost">🧩 <span data-i18n="train">تمرین</span></button>
+      <button data-tab="profile" class="ghost">🏆 <span data-i18n="profile">پروفایل</span></button>
+    </div>
+    <div id="tab-play">
+      <div class="row">
+        <select id="mode"><option value="ai">🤖 <span>AI</span></option><option value="local">👥 2P</option><option value="online">🌐 Online</option></select>
+        <select id="diff"><option value="auto">🧠 Auto</option><option value="1">😊 Easy</option><option value="2">🙂 Medium</option><option value="3">😤 Hard</option><option value="4">👑 Master</option></select>
+        <select id="myColor"><option value="w">⚪</option><option value="b">⚫</option></select>
+        <select id="timerSel"><option value="60">1m</option><option value="180">3m</option><option value="300">5m</option><option value="600" selected>10m</option><option value="0">∞</option></select>
+      </div>
+      <div class="row"><button id="newBtn">▶️ <span data-i18n="new">بازی جدید</span></button><button id="undoBtn" class="ghost">↩️</button>
+      <button id="hintBtn" class="ghost">💡</button><button id="flipBtn" class="ghost">🔄</button></div>
+      <div class="row"><button id="resignBtn" class="ghost">🏳️ <span data-i18n="resign">تسلیم</span></button>
+      <button id="drawBtn" class="ghost">🤝 <span data-i18n="draw">مساوی</span></button>
+      <button id="analyzeBtn" class="ghost">🔍 <span data-i18n="analyze">تحلیل</span></button></div>
+      <div id="onlineBox" class="hidden">
+        <div class="row"><input id="roomCode" placeholder="CODE"><button id="createRoom">➕ <span data-i18n="create">ساخت اتاق</span></button><button id="joinRoom">🚪 <span data-i18n="join">ورود</span></button></div>
+        <div class="small" id="roomInfo"></div>
+        <div id="chatLog"></div>
+        <div class="row"><input id="chatInput" placeholder="💬"><button id="chatSend">➤</button></div>
+      </div>
+      <div id="coach">🤖</div>
+      <div class="small" id="opening"></div>
+      <div id="history"></div>
+      <div class="row"><button id="exportBtn" class="ghost">📋 FEN/PGN</button><button id="importBtn" class="ghost">📥 FEN</button></div>
+    </div>
+    <div id="tab-shop" class="hidden"><div id="shopList"></div></div>
+    <div id="tab-train" class="hidden">
+      <div class="row"><button id="testBtn">🎯 <span data-i18n="test">تست سطح</span></button><button id="puzzleBtn">🧩 <span data-i18n="puzzle">پازل</span></button></div>
+      <div class="row"><button id="endgameBtn" class="ghost">👑 <span data-i18n="endgame">تمرین آخر بازی</span></button></div>
+      <div id="trainInfo" class="small"></div>
+    </div>
+    <div id="tab-profile" class="hidden">
+      <div class="row"><input id="nameInput" placeholder="Name"><button id="saveName">💾</button></div>
+      <div id="stats" class="small"></div>
+      <h3>🏅</h3><div id="achList"></div>
+      <h3>🏆 Leaderboard</h3><div id="boardList"></div>
+    </div>
+  </div>
+</main>
+<div id="promo" class="hidden"><div class="box"><div data-i18n="promote">مهره انتخاب کن</div><div id="promoBtns"></div></div></div>
+<script src="chess.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const GLYPH = {K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const EMOJI = {K:'👑',Q:'👸',R:'🏰',B:'⛪',N:'🐴',P:'🛡️'};
+const I18N = {
+ fa:{level:'سطح',play:'بازی',shop:'فروشگاه',train:'تمرین',profile:'پروفایل',new:'بازی جدید',resign:'تسلیم',draw:'مساوی',analyze:'تحلیل',create:'ساخت اتاق',join:'ورود',test:'تست سطح',puzzle:'پازل',endgame:'تمرین آخر بازی',promote:'مهره انتخاب کن',
+   yourTurn:'نوبت توست',aiTurn:'هوش مصنوعی فکر می‌کند…',whiteTurn:'نوبت سفید',blackTurn:'نوبت سیاه',check:'کیش!',mate:'کیش و مات!',win:'بردی! 🎉',lose:'باختی',drawn:'مساوی شد',hint:'بهترین حرکت',blunder:'اوه! این حرکت اشتباه بود',good:'حرکت خوب!',daily:'جایزه روزانه گرفتی',bought:'خریدی و فعال شد',needCoins:'سکه کافی نیست',testDone:'سطح تو',puzzleWin:'پازل حل شد',puzzleWrong:'نه، دوباره تلاش کن',coachStart:'سلام! من مربی هوش مصنوعی‌ام. تست سطح بده تا سطحت رو بفهمم و بازی رو متناسب کنم.'},
+ en:{level:'Level',play:'Play',shop:'Shop',train:'Train',profile:'Profile',new:'New game',resign:'Resign',draw:'Draw',analyze:'Analyze',create:'Create room',join:'Join',test:'Level test',puzzle:'Puzzle',endgame:'Endgame training',promote:'Choose piece',
+   yourTurn:'Your turn',aiTurn:'AI is thinking…',whiteTurn:'White to move',blackTurn:'Black to move',check:'Check!',mate:'Checkmate!',win:'You win! 🎉',lose:'You lose',drawn:'Draw',hint:'Best move',blunder:'Oops! That was a blunder',good:'Good move!',daily:'Daily reward claimed',bought:'Bought & equipped',needCoins:'Not enough coins',testDone:'Your level',puzzleWin:'Puzzle solved',puzzleWrong:'No, try again',coachStart:'Hi! I am your AI coach. Take the level test so I can match your level.'},
+ ar:{level:'المستوى',play:'العب',shop:'المتجر',train:'تدريب',profile:'الملف',new:'لعبة جديدة',resign:'استسلام',draw:'تعادل',analyze:'تحليل',create:'إنشاء غرفة',join:'انضمام',test:'اختبار المستوى',puzzle:'لغز',endgame:'تدريب النهاية',promote:'اختر قطعة',
+   yourTurn:'دورك',aiTurn:'الذكاء يفكر…',whiteTurn:'دور الأبيض',blackTurn:'دور الأسود',check:'كش!',mate:'كش مات!',win:'فزت! 🎉',lose:'خسرت',drawn:'تعادل',hint:'أفضل حركة',blunder:'أوبس! حركة خاطئة',good:'حركة جيدة!',daily:'حصلت على المكافأة',bought:'تم الشراء',needCoins:'عملات غير كافية',testDone:'مستواك',puzzleWin:'تم حل اللغز',puzzleWrong:'لا، حاول مجددا',coachStart:'مرحبا! أنا مدربك. خذ اختبار المستوى.'}
+};
+let lang = localStorage.getItem('mozchess-lang') || 'fa';
+const T = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+// ---- profile ----
+const SHOP = [
+ {id:'board-classic',type:'board',name:'Classic Board',price:0,icon:'♟️'},{id:'board-ocean',type:'board',name:'Ocean Board',price:100,icon:'🌊'},
+ {id:'board-candy',type:'board',name:'Candy Board',price:200,icon:'🍬'},{id:'board-forest',type:'board',name:'Forest Board',price:250,icon:'🌲'},
+ {id:'board-gold',type:'board',name:'Gold Board',price:500,icon:'🥇'},{id:'board-neon',type:'board',name:'Neon Board',price:800,icon:'🌃'},
+ {id:'pieces-classic',type:'pieces',name:'Classic Pieces',price:0,icon:'♞'},{id:'pieces-gold',type:'pieces',name:'Royal Gold',price:300,icon:'👑'},
+ {id:'pieces-ice',type:'pieces',name:'Ice Pieces',price:300,icon:'🧊'},{id:'pieces-fire',type:'pieces',name:'Fire Pieces',price:400,icon:'🔥'},
+ {id:'pieces-emoji',type:'pieces',name:'Emoji Pieces',price:600,icon:'😀'},
+ {id:'bg-default',type:'bg',name:'Night BG',price:0,icon:'🌙'},{id:'bg-ocean',type:'bg',name:'Ocean BG',price:150,icon:'🌊'},
+ {id:'bg-sunset',type:'bg',name:'Sunset BG',price:200,icon:'🌅'},{id:'bg-forest',type:'bg',name:'Forest BG',price:200,icon:'🌲'},
+ {id:'bg-galaxy',type:'bg',name:'Galaxy BG',price:450,icon:'🌌'},
+ {id:'av-banana',type:'avatar',name:'🍌 Banana',price:0,icon:'🍌'},{id:'av-gator',type:'avatar',name:'🐊 Gator',price:100,icon:'🐊'},
+ {id:'av-king',type:'avatar',name:'👑 King',price:250,icon:'👑'},{id:'av-robot',type:'avatar',name:'🤖 Robot',price:250,icon:'🤖'},
+ {id:'av-dragon',type:'avatar',name:'🐉 Dragon',price:700,icon:'🐉'}
+];
+let P = JSON.parse(localStorage.getItem('mozchess-profile') || 'null') ||
+  {name:'Player',coins:200,xp:0,elo:null,wins:0,losses:0,draws:0,puzzles:0,owned:['board-classic','pieces-classic','bg-default','av-banana'],
+   equip:{board:'board-classic',pieces:'pieces-classic',bg:'bg-default',avatar:'av-banana'},ach:[],lastDaily:'',leaderboard:[]};
+const saveP = () => localStorage.setItem('mozchess-profile', JSON.stringify(P));
+function addCoins(n){P.coins+=n;saveP();renderProfile();}
+function addXP(n){P.xp+=n;saveP();renderProfile();}
+function unlock(id,label){if(!P.ach.includes(id)){P.ach.push(id);addCoins(50);coach('🏅 '+label+' +50🪙');}saveP();}
+const ACHS=[['first-win','First win'],['puzzle-1','First puzzle'],['test','Level test done'],['rich','1000 coins'],['shop','First purchase'],['online','Online game'],['mate','Checkmate win']];
+// ---- game state ----
+let S = Chess.fromFEN(Chess.START_FEN), sans = [], history = [], selected = null, flipped = false;
+let clocks = {w:600,b:600}, clockTimer = null, gameOver = false, lastMove = null;
+let room = null, pollTimer = null, puzzle = null, testState = null, soundOn = true;
+const DIFF = {1:{depth:1,rand:250},2:{depth:2,rand:80},3:{depth:3,rand:20},4:{depth:3,rand:0}};
+function difficulty(){ const v=$('diff').value; if(v!=='auto')return DIFF[v];
+  const e=P.elo||800; return e<700?DIFF[1]:e<1100?DIFF[2]:e<1500?DIFF[3]:DIFF[4]; }
+function beep(f){ if(!soundOn)return; try{const ctx=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());
+  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f||600;g.gain.value=.06;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.09);}catch(e){} }
+function coach(t){$('coach').textContent='🤖 '+t;}
+function fmtClock(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+function captured(){const start={P:8,N:2,B:2,R:2,Q:1},cur={w:{},b:{}};
+  for(const p of S.board){if(!p)continue;const c=Chess.colorOf(p),t=p.toUpperCase();cur[c][t]=(cur[c][t]||0)+1;}
+  const capBy={w:'',b:''};let diff=0;
+  for(const t of ['Q','R','B','N','P']){const lostB=Math.max(0,start[t]-(cur.b[t]||0)),lostW=Math.max(0,start[t]-(cur.w[t]||0));
+    capBy.w+=GLYPH[t].repeat(lostB);capBy.b+=GLYPH[t].repeat(lostW);diff+=(lostB-lostW)*Chess.VAL[t]/100;}
+  return {capBy,diff};}
+function render(){
+  const board=$('board');board.innerHTML='';
+  const legal=selected!=null?Chess.legalMoves(S,S.turn).filter(m=>m.from===selected):[];
+  const st=Chess.status(S);const kingSq=st.check?S.board.indexOf(S.turn==='w'?'K':'k'):-1;
+  const order=[...Array(64).keys()];if(flipped)order.reverse();
+  const emoji=P.equip.pieces==='pieces-emoji';
+  for(const i of order){const d=document.createElement('div');const x=i%8,y=Math.floor(i/8);
+    d.className='sq '+(((x+y)%2)?'dark':'light');if(i===selected)d.classList.add('sel');
+    if(lastMove&&(i===lastMove.from||i===lastMove.to))d.classList.add('last');if(i===kingSq)d.classList.add('check');
+    const p=S.board[i];
+    if(p){const s=document.createElement('span');s.className='pc '+Chess.colorOf(p);s.textContent=emoji?EMOJI[p.toUpperCase()]:GLYPH[p.toUpperCase()];d.appendChild(s);}
+    const lm=legal.find(m=>m.to===i);
+    if(lm){const dot=document.createElement('span');dot.className=S.board[i]||lm.ep?'ring':'dot';d.appendChild(dot);}
+    if(x===(flipped?7:0)){const c=document.createElement('span');c.className='coord';c.style.left='2px';c.style.top='1px';c.textContent=8-y;d.appendChild(c);}
+    if(y===(flipped?0:7)){const c=document.createElement('span');c.className='coord';c.style.right='2px';c.style.bottom='1px';c.textContent='abcdefgh'[x];d.appendChild(c);}
+    d.onclick=()=>onSquare(i);board.appendChild(d);}
+  const ev=Chess.evaluate(S);const pct=50+50*(2/(1+Math.exp(-ev/350))-1);
+  $('evalFill').style.height=pct+'%';
+  const cap=captured();$('capW').textContent=cap.capBy.w+(cap.diff>0?' +'+cap.diff:'');
+  $('capB').textContent=cap.capBy.b+(cap.diff<0?' +'+(-cap.diff):'');
+  $('clockW').textContent='⚪ '+fmtClock(clocks.w);$('clockB').textContent='⚫ '+fmtClock(clocks.b);
+  let hist='';sans.forEach((s,i)=>{if(i%2===0)hist+=(i/2+1)+'. ';hist+=s+' ';});
+  $('history').textContent=hist;$('history').scrollTop=1e6;
+  const op=Chess.openingName(sans);$('opening').textContent=op?'📖 '+op:'';
+  if(!gameOver){const mode=$('mode').value;
+    $('status').textContent=(st.check?'⚠️ '+T('check')+' ':'')+(mode==='ai'?(S.turn===$('myColor').value?T('yourTurn'):T('aiTurn')):(S.turn==='w'?T('whiteTurn'):T('blackTurn')));}
+}
+function applyAndRecord(m){
+  const before=Chess.evaluate(S);
+  sans.push(Chess.moveToSAN(S,m));history.push(Chess.toFEN(S));
+  const mover=S.turn;S=Chess.applyMove(S,m);lastMove=m;selected=null;beep(m.castle?800:600);
+  const st=Chess.status(S);render();
+  if(st.over)finishGame(st);
+  return {before,mover};
+}
+function finishGame(st,forced){
+  if(gameOver)return;gameOver=true;clearInterval(clockTimer);
+  const mode=$('mode').value,my=$('myColor').value;
+  let msg=st.reason==='checkmate'?T('mate')+' ':'';
+  if(st.result==='1/2-1/2'){msg+=T('drawn');P.draws++;addCoins(20);addXP(15);}
+  else{const winner=st.result==='1-0'?'w':'b';
+    if(mode==='local')msg+=(winner==='w'?'⚪':'⚫')+' 🏆';
+    else if(winner===my){msg+=T('win');P.wins++;addCoins(100);addXP(40);unlock('first-win','First win');if(st.reason==='checkmate')unlock('mate','Checkmate win');
+      if(P.elo&&mode==='ai'){P.elo+=25;}}
+    else{msg+=T('lose');P.losses++;addCoins(10);addXP(10);if(P.elo&&mode==='ai')P.elo=Math.max(300,P.elo-20);}}
+  if(forced)msg=forced;
+  $('status').textContent=msg;coach(msg);
+  P.leaderboard.push({name:P.name,elo:P.elo||800,date:new Date().toLocaleDateString()});
+  P.leaderboard.sort((a,b)=>b.elo-a.elo);P.leaderboard=P.leaderboard.slice(0,10);
+  if(P.coins>=1000)unlock('rich','1000 coins');
+  saveP();renderProfile();
+}
+function humanTurn(){
+  if(gameOver)return false;const mode=$('mode').value;
+  if(mode==='local')return true;
+  if(mode==='ai')return S.turn===$('myColor').value;
+  if(mode==='online')return room&&room.color===S.turn;
+  return true;
+}
+function onSquare(i){
+  if(puzzle||testState)return puzzleClick(i);
+  if(!humanTurn())return;
+  if(selected!=null){const cands=Chess.legalMoves(S,S.turn).filter(m=>m.from===selected&&m.to===i);
+    if(cands.length){if(cands[0].promotion)return showPromo(cands);return doHumanMove(cands[0]);}}
+  if(S.board[i]&&Chess.colorOf(S.board[i])===S.turn){selected=i;render();}
+}
+function showPromo(cands){
+  $('promo').classList.remove('hidden');const box=$('promoBtns');box.innerHTML='';
+  for(const m of cands){const b=document.createElement('button');b.textContent=GLYPH[m.promotion.toUpperCase()];
+    b.onclick=()=>{$('promo').classList.add('hidden');doHumanMove(m);};box.appendChild(b);}
+}
+async function doHumanMove(m){
+  const mode=$('mode').value;
+  // blunder check vs best
+  let best=null;try{best=Chess.bestMove(S,2);}catch(e){}
+  const {before,mover}=applyAndRecord(m);
+  if(best&&mode==='ai'){const after=Chess.evaluate(S);
+    const swing=mover==='w'?best.score-after:after-best.score;
+    if(swing>180)coach(T('blunder')+' 💡 '+T('hint')+': '+best.san);
+    else if(swing<30)coach(T('good')+' 👍');}
+  if(mode==='online'&&room){await api('/api/room/move',{code:room.code,color:room.color,from:m.from,to:m.to,promotion:m.promotion});}
+  if(!gameOver&&mode==='ai'&&S.turn!==$('myColor').value)setTimeout(aiMove,350);
+}
+function aiMove(){
+  if(gameOver)return;const d=difficulty();
+  const r=Chess.bestMove(S,d.depth,d.rand);if(!r)return;
+  applyAndRecord(r.move);
+  const ev=Chess.evaluate(S);
+  coach((Chess.openingName(sans)?'📖 '+Chess.openingName(sans)+' · ':'')+r.san+' · '+(Math.abs(ev)<60?'⚖️':ev>0?'⚪⬆️':'⚫⬆️'));
+}
+function newGame(fen){
+  S=Chess.fromFEN(fen||Chess.START_FEN);sans=[];history=[];selected=null;gameOver=false;lastMove=null;puzzle=null;
+  const t=Number($('timerSel').value);clocks={w:t||600,b:t||600};
+  flipped=$('mode').value==='ai'&&$('myColor').value==='b';
+  clearInterval(clockTimer);
+  if(t>0)clockTimer=setInterval(()=>{if(gameOver)return;clocks[S.turn]-=1;
+    if(clocks[S.turn]<=0){clocks[S.turn]=0;finishGame({result:S.turn==='w'?'0-1':'1-0',reason:'timeout'});}
+    $('clockW').textContent='⚪ '+fmtClock(clocks.w);$('clockB').textContent='⚫ '+fmtClock(clocks.b);},1000);
+  render();
+  if($('mode').value==='ai'&&S.turn!==$('myColor').value)setTimeout(aiMove,500);
+}
+// ---- puzzles & level test ----
+const PUZZLES=[
+ {fen:'6k1/5ppp/8/8/8/8/8/R6K w - - 0 1',sol:'a1a8',lvl:600},
+ {fen:'4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1',sol:'d1d5',lvl:800},
+ {fen:'7k/5Q2/6K1/8/8/8/8/8 w - - 0 1',sol:'f7g7',lvl:900},
+ {fen:'6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',sol:'d1d8',lvl:1000},
+ {fen:'8/P7/8/8/8/8/k6K/8 w - - 0 1',sol:'a7a8q',lvl:1100},
+ {fen:'r1b1k2r/pppp1ppp/2n5/4P3/8/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1',sol:'f3g5',lvl:1300}
+];
+function startPuzzle(p){puzzle=p;S=Chess.fromFEN(p.fen);sans=[];history=[];selected=null;gameOver=false;lastMove=null;flipped=false;render();}
+function puzzleClick(i){
+  const target=puzzle||(testState&&testState.current);if(!target)return;
+  if(selected!=null){const cands=Chess.legalMoves(S,S.turn).filter(m=>m.from===selected&&m.to===i);
+    if(cands.length){const m=cands.find(c=>!c.promotion||c.promotion.toUpperCase()==='Q')||cands[0];
+      const uci=Chess.sqName(m.from)+Chess.sqName(m.to)+(m.promotion?m.promotion.toLowerCase():'');
+      sans.push(Chess.moveToSAN(S,m));S=Chess.applyMove(S,m);lastMove=m;selected=null;render();
+      if(uci===target.sol){beep(900);
+        if(testState){testState.score+=target.lvl;testState.idx++;nextTest();}
+        else{coach('✅ '+T('puzzleWin')+' +40🪙');addCoins(40);addXP(20);P.puzzles++;unlock('puzzle-1','First puzzle');puzzle=null;saveP();renderProfile();}}
+      else{beep(200);
+        if(testState){testState.idx++;nextTest();}
+        else coach('❌ '+T('puzzleWrong'));}
+      return;}}
+  if(S.board[i]&&Chess.colorOf(S.board[i])===S.turn){selected=i;render();}
+}
+function nextTest(){
+  if(testState.idx>=testState.list.length){
+    const elo=Math.max(400,Math.min(1800,Math.round(testState.score/testState.list.length)+200));
+    P.elo=elo;testState=null;puzzle=null;unlock('test','Level test done');addCoins(50);addXP(30);saveP();renderProfile();
+    coach('🎯 '+T('testDone')+': ELO '+elo+' · AI Auto ✅');newGame();return;}
+  testState.current=testState.list[testState.idx];
+  $('trainInfo').textContent='🎯 '+(testState.idx+1)+'/'+testState.list.length;
+  startPuzzle(testState.current);puzzle=null; // testState drives clicks
+  coach('🎯 '+(testState.idx+1)+'/'+testState.list.length);
+}
+// ---- online ----
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});return r.json();}
+function applyRoomState(r){
+  if(r.fen&&r.fen!==Chess.toFEN(S)){S=Chess.fromFEN(r.fen);sans=r.sans||sans;selected=null;render();}
+  $('chatLog').innerHTML=(r.chat||[]).map(c=>'<div><b>'+c.name.replace(/</g,'&lt;')+':</b> '+c.text.replace(/</g,'&lt;')+'</div>').join('');
+  $('chatLog').scrollTop=1e6;
+  if(r.result&&!gameOver)finishGame({result:r.result.split(' ')[0],reason:r.result},'🏁 '+r.result);
+}
+function startPolling(){clearInterval(pollTimer);pollTimer=setInterval(async()=>{if(!room)return;
+  const r=await api('/api/room/state?code='+room.code);if(!r.error)applyRoomState(r);},1200);}
+// ---- shop/profile render ----
+function applyEquip(){
+  document.body.className='';
+  if(P.equip.board!=='board-classic')document.body.classList.add(P.equip.board);
+  if(P.equip.pieces!=='pieces-classic')document.body.classList.add(P.equip.pieces);
+  if(P.equip.bg!=='bg-default')document.body.classList.add(P.equip.bg);
+  const av=SHOP.find(s=>s.id===P.equip.avatar);$('avatarPill').textContent=(av?av.icon:'🍌')+' '+P.name;
+}
+function renderShop(){
+  $('shopList').innerHTML='';
+  for(const item of SHOP){const owned=P.owned.includes(item.id),equipped=P.equip[item.type]===item.id;
+    const d=document.createElement('div');d.className='shopItem';
+    d.innerHTML='<span>'+item.icon+' '+item.name+'</span>';
+    const b=document.createElement('button');b.className=equipped?'':'ghost';
+    b.textContent=equipped?'✅':owned?'▶️':'🪙 '+item.price;
+    b.onclick=()=>{if(!owned){if(P.coins<item.price)return coach('🪙 '+T('needCoins'));
+        P.coins-=item.price;P.owned.push(item.id);unlock('shop','First purchase');}
+      P.equip[item.type]=item.id;saveP();applyEquip();renderShop();renderProfile();render();coach('🛍️ '+T('bought'));};
+    d.appendChild(b);$('shopList').appendChild(d);}
+}
+function renderProfile(){
+  $('coins').textContent=P.coins;$('xp').textContent=P.xp;
+  $('lvl').textContent=Math.floor(P.xp/100)+1;$('elo').textContent=P.elo||'—';
+  $('nameInput').value=P.name;
+  $('stats').textContent='🏆 '+P.wins+' · 💀 '+P.losses+' · 🤝 '+P.draws+' · 🧩 '+P.puzzles+' · 🪙 '+P.coins;
+  $('achList').innerHTML=ACHS.map(([id,label])=>'<div class="ach"><span>'+(P.ach.includes(id)?'🏅':'🔒')+' '+label+'</span></div>').join('');
+  $('boardList').innerHTML=P.leaderboard.map((e,i)=>'<div class="ach"><span>'+(i+1)+'. '+String(e.name).replace(/</g,'&lt;')+'</span><b>'+e.elo+'</b></div>').join('')||'<div class="small">—</div>';
+}
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=T(el.dataset.i18n));
+  $('lang').value=lang;localStorage.setItem('mozchess-lang',lang);render();
+}
+// ---- events ----
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.add('ghost'));b.classList.remove('ghost');
+  for(const t of ['play','shop','train','profile'])$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab);
+  if(b.dataset.tab==='shop')renderShop();if(b.dataset.tab==='profile')renderProfile();});
+$('lang').onchange=e=>{lang=e.target.value;applyLang();};
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';};
+$('dailyBtn').onclick=()=>{const today=new Date().toDateString();
+  if(P.lastDaily===today)return coach('🎁 ⏳');P.lastDaily=today;addCoins(75);coach('🎁 '+T('daily')+' +75🪙');saveP();};
+$('mode').onchange=()=>{$('onlineBox').classList.toggle('hidden',$('mode').value!=='online');newGame();};
+$('newBtn').onclick=()=>newGame();
+$('flipBtn').onclick=()=>{flipped=!flipped;render();};
+$('undoBtn').onclick=()=>{if(!history.length)return;const steps=$('mode').value==='ai'?2:1;
+  for(let i=0;i<steps&&history.length;i++){S=Chess.fromFEN(history.pop());sans.pop();}
+  gameOver=false;lastMove=null;render();};
+$('hintBtn').onclick=()=>{const r=Chess.bestMove(S,3);if(r)coach('💡 '+T('hint')+': '+r.san+' ('+(r.score/100).toFixed(1)+')');};
+$('analyzeBtn').onclick=()=>{const r=Chess.bestMove(S,3);if(!r)return;
+  coach('🔍 '+r.alternatives.map(a=>a.san+' '+(a.score/100).toFixed(1)).join(' · '));};
+$('resignBtn').onclick=async()=>{const mode=$('mode').value;
+  if(mode==='online'&&room)await api('/api/room/resign',{code:room.code,color:room.color});
+  const loser=mode==='local'?S.turn:$('myColor').value;
+  finishGame({result:loser==='w'?'0-1':'1-0',reason:'resign'});};
+$('drawBtn').onclick=()=>{if($('mode').value==='ai'&&Math.abs(Chess.evaluate(S))>150)return coach('🤖 ❌ 🤝');
+  finishGame({result:'1/2-1/2',reason:'draw'});};
+$('exportBtn').onclick=()=>{let pgn='';sans.forEach((s,i)=>{if(i%2===0)pgn+=(i/2+1)+'. ';pgn+=s+' ';});
+  prompt('FEN / PGN',Chess.toFEN(S)+'  |  '+pgn);};
+$('importBtn').onclick=()=>{const fen=prompt('FEN');if(fen){try{newGame(fen);}catch(e){coach('❌ FEN');}}};
+$('createRoom').onclick=async()=>{const r=await api('/api/room/create',{name:P.name,color:$('myColor').value});
+  room={code:r.code,color:r.color};$('roomCode').value=r.code;flipped=r.color==='b';
+  $('roomInfo').textContent='🌐 '+r.code+' · '+(r.color==='w'?'⚪':'⚫');unlock('online','Online game');
+  newGame();applyRoomState(r);startPolling();};
+$('joinRoom').onclick=async()=>{const code=$('roomCode').value.trim().toUpperCase();if(!code)return;
+  const r=await api('/api/room/join',{code,name:P.name});if(r.error)return coach('❌ '+r.error);
+  room={code,color:r.color};flipped=r.color==='b';$('roomInfo').textContent='🌐 '+code+' · '+r.color;
+  unlock('online','Online game');newGame();applyRoomState(r);startPolling();};
+$('chatSend').onclick=async()=>{if(!room)return;const text=$('chatInput').value.trim();if(!text)return;$('chatInput').value='';
+  applyRoomState(await api('/api/room/chat',{code:room.code,name:P.name,text}));};
+$('testBtn').onclick=()=>{testState={list:PUZZLES.slice(0,5),idx:0,score:0,current:null};nextTest();};
+$('puzzleBtn').onclick=()=>{testState=null;startPuzzle(PUZZLES[Math.floor(Math.random()*PUZZLES.length)]);coach('🧩 ⚪');};
+$('endgameBtn').onclick=()=>{testState=null;puzzle=null;newGame('8/8/8/4k3/8/3K4/3Q4/8 w - - 0 1');coach('👑 Q+K vs K');};
+$('saveName').onclick=()=>{P.name=$('nameInput').value.trim().slice(0,24)||'Player';saveP();applyEquip();renderProfile();};
+applyEquip();renderProfile();applyLang();coach(T('coachStart'));newGame();
+</script>
+</body>
+</html>
